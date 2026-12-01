@@ -1,0 +1,9 @@
+[submodule "third_party/openamr-upperbody-sw"]
+	path = third_party/openamr-upperbody-sw
+	url = https://github.com/openAMRobot/openamr-upperbody-sw.git
+[submodule "third_party/openamr-platform-sw"]
+	path = third_party/openamr-platform-sw
+	url = https://github.com/openAMRobot/openamr-platform-sw.git
+[submodule "third_party/openarm_description"]
+	path = third_party/openarm_description
+	url = https://github.com/enactic/openarm_description.git

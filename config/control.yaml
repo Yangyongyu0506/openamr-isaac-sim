@@ -1,0 +1,19 @@
+# Same moves/position/<side>_arm/hz/duration structure as openarm_driver.
+start:
+  moves:
+    - name: ready
+      position:
+        left_arm: [0, 0, 0, 1.5707963268, 0, 0, 0, 0.4]
+        right_arm: [0, 0, 0, 1.5707963268, 0, 0, 0, -0.4]
+      hz: 50
+      duration: 2
+stop:
+  moves:
+    - name: park
+      position:
+        left_arm: [0, 0, 0, 1.5707963268, 0, 0, 0, 0]
+        right_arm: [0, 0, 0, 1.5707963268, 0, 0, 0, 0]
+      hz: 50
+      duration: 2
+arrival_tolerance: 0.015
+arrival_timeout: 15

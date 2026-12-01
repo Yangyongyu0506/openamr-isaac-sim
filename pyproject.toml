@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openamr-isaac-sim"
+version = "0.1.0"
+description = "Native Isaac Sim environment for the complete OpenAMR robot"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+  "isaacsim[all,extscache]==6.0.1.0",
+  "torch==2.11.0",
+  "torchvision==0.26.0",
+  "torchaudio==2.11.0",
+  "tinyobjloader==2.0.0rc13",
+  "openarm2-tinker-sdk",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+openarm2-tinker-sdk = { path = "../openarm2-tinker-sdk", editable = true }
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+torchaudio = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
