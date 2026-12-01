@@ -8,3 +8,5 @@ build/
 dist/
 artifacts/
 logs/
+
+/NvStreamer-*.etli

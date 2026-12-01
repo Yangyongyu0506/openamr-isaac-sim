@@ -61,7 +61,8 @@ class RobotRuntime:
         for side, indices in self.indices.items():
             transition = self.transition[side]
             result["arms"][side] = {"qpos": q[indices].tolist(), "qvel": v[indices].tolist(),
-                "qtorque": effort[indices].tolist(), "started": self.started[side],
+                "qtorque": effort[indices].tolist(), "target": self.targets[side].tolist(),
+                "drive_target": self.command[side].tolist(), "started": self.started[side],
                 "transition": transition["mode"] if transition else None,
                 "safety_stop_reason": self.rejection[side]}
         position, orientation = self.cube.get_world_pose()
@@ -71,10 +72,15 @@ class RobotRuntime:
     def _check(self, side, target):
         snapshot = self.state()
         other = "right" if side == "left" else "left"
+        try:
+            lift = self.model.measured_lift(snapshot["lift"]["position"])
+        except ValueError as exc:
+            self.rejection[side] = str(exc)
+            return False
         # Check against both measured and outstanding opposite-arm targets.
         for other_pose in (snapshot["arms"][other]["qpos"], self.targets[other]):
             ok, reason = self.model.check_motion(side, snapshot["arms"][side]["qpos"],
-                target, other_pose, lift=float(np.clip(snapshot["lift"]["position"], 0, .35)))
+                target, other_pose, lift=lift)
             if not ok:
                 self.rejection[side] = reason
                 return False
@@ -94,15 +100,16 @@ class RobotRuntime:
         for move in moves:
             target = vector(move["position"][side+"_arm"], 8, "trajectory position")
             duration = float(move["duration"])
-            if not np.isfinite(duration) or duration <= 0:
-                raise ValueError("trajectory duration must be finite and positive")
+            hz = float(move.get("hz", 50))
+            if not np.isfinite(duration) or duration <= 0 or not np.isfinite(hz) or hz <= 0:
+                raise ValueError("trajectory duration and hz must be finite and positive")
             for other_pose in (self.state()["arms"][other]["qpos"], self.targets[other]):
                 ok, reason = self.model.check_motion(side, current, target, other_pose,
-                    lift=float(np.clip(self.state()["lift"]["position"], 0, .35)))
+                    lift=self.model.measured_lift(self.state()["lift"]["position"]))
                 if not ok:
                     self.rejection[side] = reason
                     return False
-            queue.append((current.copy(), target, duration))
+            queue.append((current.copy(), target, duration, hz))
             current = target
         if not queue:
             raise ValueError("start/stop moves cannot be empty")
@@ -146,7 +153,7 @@ class RobotRuntime:
             self.lift_target = target
             return True
         if method == "lift_stop":
-            self.lift_target = float(np.clip(self.state()["lift"]["position"], 0, .35))
+            self.lift_target = self.model.measured_lift(self.state()["lift"]["position"])
             return True
         raise ValueError(f"Unknown method: {method}")
 
@@ -156,8 +163,9 @@ class RobotRuntime:
             transition = self.transition[side]
             if transition:
                 transition["elapsed"] += dt
-                start, target, duration = transition["queue"][0]
-                alpha = min(1, transition["elapsed"]/duration)
+                start, target, duration, hz = transition["queue"][0]
+                elapsed = transition["elapsed"]
+                alpha = 1.0 if elapsed >= duration else int(elapsed*hz)/(hz*duration)
                 candidate = start + alpha*(target-start)
                 if not self._check(side, candidate):
                     self.transition[side] = None

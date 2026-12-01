@@ -1,0 +1,18 @@
+{
+  "client_location": "Dell Chromium 159; actual network round trip through Khadas FRP public endpoint",
+  "server": "183.173.252.226",
+  "signaling_port": 49100,
+  "media_port": 47998,
+  "resolution": [
+    1280,
+    720
+  ],
+  "frames_decoded": 109,
+  "frames_per_second": 25,
+  "packets_lost": 0,
+  "rtt_seconds": 0.026,
+  "passed": true,
+  "direct_dell_tcp_49100_from_khadas": "Timed out after 6 seconds",
+  "observed_utc": "2026-12-01T13:07:08.059000+00:00",
+  "client_library": "NVIDIA Web Streaming Library 5.6.0"
+}

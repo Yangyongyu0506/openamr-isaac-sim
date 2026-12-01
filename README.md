@@ -2,7 +2,7 @@
 
 在原生 Isaac Sim **6.0.1.0 / Python 3.12** 中运行固定底盘的完整 OpenAMR，包含 OpenArm 2 双臂、转动式夹爪和 PhysX 直线关节升降柱。运行时不需要 ROS 或 Isaac Lab。
 
-实现与验收仍在进行，不能将代码存在视为已通过渲染／抓放验收。SDK 位于并列仓库 [openarm2-tinker-sdk](https://github.com/Yangyongyu0506/openarm2-tinker-sdk)。
+已在 Dell RTX 3090 上通过桌面渲染、双臂控制、物理抓放、升降柱全行程和 WebRTC FRP 验证；[验收记录与复现命令](docs/acceptance.md)包含截图、录像和数值证据。真机硬件尚未实测。SDK 位于并列仓库 [openarm2-tinker-sdk](https://github.com/Yangyongyu0506/openarm2-tinker-sdk)。
 
 ## 获取与构建
 
@@ -25,6 +25,19 @@ OMNI_KIT_ACCEPT_EULA=YES uv run --frozen python scripts/convert_usd.py
 - `artifacts/usd/import_report.json`：生成 USD、驱动力/速度限制与碰撞过滤记录。
 - SDK 的 `assets/`：同源运动学与碰撞模型，包含 mesh 哈希、上游提交和许可证。
 - 生成的 USD 和日志不提交 Git；首次运行先构建。
+
+## Dell 网络下载恢复方式
+
+如果普通 uv sync 遇到超时或 NVIDIA 占位包下载校验失败，可以使用仓库内的恢复安装器：
+
+```bash
+../openarm2-tinker-sdk/.venv/bin/python scripts/setup_env.py --jobs 32 \
+  --mirror https://pypi.tuna.tsinghua.edu.cn
+```
+
+它使用分段下载、断点恢复和完整 SHA-256 校验；NVIDIA 包优先使用官方中国域名，其他包可从指定镜像获取，但始终校验原始 uv.lock 的哈希。其余依赖仍由 uv sync --frozen 安装，再由 uv pip 安装已验证的本地 wheel 并执行 uv pip check。所有环境和缓存都位于用户目录，不需要 sudo。
+
+启动脚本使用 uv run --no-sync，避免运行时将已验证的本地 wheel 重新替换为网络下载。变更依赖后应重新运行安装流程。模型转换也可使用 uv run --no-sync python scripts/convert_usd.py。
 
 ## Dell 桌面运行（首选验收方式）
 
@@ -50,6 +63,8 @@ OMNI_KIT_ACCEPT_EULA=YES uv run --frozen python scripts/convert_usd.py
 [Livestream Clients](https://docs.isaacsim.omniverse.nvidia.com/6.0.1/installation/manual_livestream_clients.html)。
 
 默认信令 TCP 49100、媒体 UDP 47998；客户端需要实际可达的 UDP 通路。现有 SSH 端口转发只能承载 SDK TCP 通信，不能自行提供 WebRTC 媒体通路。WebRTC 和控制端点均没有应用层鉴权，应使用队伍可信网络；本项目不会自行修改服务器防火墙。服务可启动不等于客户端视频已经验证，验收记录会区分二者。
+
+Dell / Khadas 的独立 FRP 实例、地址和服务管理命令见 [WebRTC FRP 部署说明](docs/webrtc-frp.md)。
 
 ## 控制与物理约束
 

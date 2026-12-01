@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "protocol": 1,
+  "published_state_received": true,
+  "model_id": "4f37e51af1b07a3021649b2ebc45ed0d04f22e8ee71ffb85ba9ec5cd290f3063",
+  "arms": {
+    "left": {
+      "fk_ik_roundtrip": true,
+      "position_error_m": 0.0
+    },
+    "right": {
+      "fk_ik_roundtrip": true,
+      "position_error_m": 0.0
+    }
+  },
+  "stop_returned_success": true,
+  "python": "3.12.13",
+  "sdk_environment": {
+    "pin": "4.1.0",
+    "numpy": "2.5.5",
+    "pyzmq": "27.3.0",
+    "openarm-driver": "0.5.1",
+    "openarm-can": "1.4.1"
+  },
+  "real_hardware_tested": false
+}

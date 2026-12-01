@@ -7,4 +7,4 @@ UV_BIN="${UV_BIN:-$HOME/.local/bin/uv}"
 # Override explicitly if the Dell desktop uses a different display/session.
 export DISPLAY="${DISPLAY:-:0}"
 export XAUTHORITY="${XAUTHORITY:-/run/user/$(id -u)/gdm/Xauthority}"
-exec "$UV_BIN" run --frozen python -m openamr_isaac_sim.server "$@"
+exec "$UV_BIN" run --frozen --no-sync python -m openamr_isaac_sim.server "$@"

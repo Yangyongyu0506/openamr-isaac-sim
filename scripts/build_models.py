@@ -65,6 +65,11 @@ def main():
             for child in list(joint):
                 if child.tag in {"axis", "limit", "dynamics", "mimic"}:
                     joint.remove(child)
+    # Stable collision labels survive the importer's fixed-body merging and let
+    # USD filters preserve each sourced link pair without excluding an entire torso.
+    for link in robot.findall("link"):
+        for index, collision in enumerate(link.findall("collision")):
+            collision.set("name", f"oa2_collision_{link.get('name')}_{index}")
     names = [node.get("name") for node in robot.findall("link")]
     joint_names = [node.get("name") for node in robot.findall("joint")]
     if len(names) != len(set(names)) or len(joint_names) != len(set(joint_names)):
@@ -89,7 +94,7 @@ def main():
     # Identity is independent of checkout location and contains every joint,
     # including origins, axes, mimic relationships and limits.
     kinematic_xml = b"".join(ET.tostring(j) for j in robot.findall("joint"))
-    identity = hashlib.sha256(kinematic_xml).hexdigest()
+    identity = hashlib.sha256(json.dumps(PINS, sort_keys=True).encode() + b"\n" + kinematic_xml).hexdigest()
     sim_dir = ROOT / "artifacts/model"
     sim_dir.mkdir(parents=True, exist_ok=True)
     ET.indent(robot)
